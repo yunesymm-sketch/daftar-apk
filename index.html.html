@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دفتر الحسابات — المصروفات اليومية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 1. الألوان والعمق البصري */
+    body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      color: #0f172a;
+      line-height: 1.6;
+    }
+    section > div.rounded-2xl {
+      border-color: rgba(203, 213, 225, 0.72);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    section > div.rounded-2xl:hover {
+      box-shadow: 0 10px 25px -12px rgba(15, 23, 42, 0.14);
+      border-color: rgba(148, 163, 184, 0.85);
+    }
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid #0d9488;
+      outline-offset: 2px;
+    }
+
+    /* 2. الخطوط والأرقام */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    #stat-income,
+    #stat-expense,
+    #stat-balance {
+      letter-spacing: -0.01em;
+    }
+    p.text-xs.text-slate-400,
+    p.text-xs.text-slate-500 {
+      color: #64748b;
+    }
+
+    /* 3. الجداول والنماذج */
+    tbody tr {
+      transition: background-color 0.15s ease;
+      break-inside: avoid;
+    }
+    tbody tr:hover {
+      background-color: #f8fafc;
+    }
+    thead th {
+      position: sticky;
+      top: 0;
+      background-color: #ffffff;
+      z-index: 1;
+    }
+    input,
+    select,
+    textarea {
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    tbody button {
+      border-radius: 0.5rem;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    /* 4. الطباعة والجوال */
+    nav[class*="overflow-x-auto"] {
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    nav[class*="overflow-x-auto"]::-webkit-scrollbar {
+      display: none;
+    }
+    @media (max-width: 640px) {
+      header button,
+      .tab-btn {
+        padding-top: 0.625rem;
+        padding-bottom: 0.625rem;
+      }
+    }
+    @media print {
+      @page { margin: 14mm; }
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+      .print-container { box-shadow: none !important; border: none !important; width: 100% !important; max-width: 100% !important; }
+      thead { display: table-header-group; }
+      tr, .rounded-2xl { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-teal-100 selection:text-teal-900">
+
+  <!-- شريط الإشعارات المخصص -->
+  <div id="toast" class="fixed bottom-5 left-5 z-50 hidden max-w-sm rounded-2xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-xl transition-all no-print">
+    <div class="flex items-center gap-2.5">
+      <span id="toast-dot" class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+      <span id="toast-message">تم الحفظ</span>
+    </div>
+  </div>
+
+  <!-- شاشة القفل بالرمز السري (PIN Lock Screen) -->
+  <section id="lock-screen" class="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/90 p-4 backdrop-blur-md">
+    <div class="w-full max-w-md rounded-3xl border border-slate-800 bg-slate-900 p-6 sm:p-8 text-white shadow-2xl">
+      <div class="text-center">
+        <div class="mx-auto mb-4 h-24 w-24 overflow-hidden rounded-3xl ring-1 ring-amber-400/50 shadow-xl shadow-slate-950/70">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="h-full w-full" aria-label="شعار يونس الملا — دفتر الحسابات">
+            <defs>
+              <linearGradient id="bgGradLock" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#0f2537" />
+                <stop offset="50%" stop-color="#0b1b29" />
+                <stop offset="100%" stop-color="#08141f" />
+              </linearGradient>
+              <linearGradient id="goldGradLock" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f7e39c" />
+                <stop offset="50%" stop-color="#d4af37" />
+                <stop offset="100%" stop-color="#b88920" />
+              </linearGradient>
+              <linearGradient id="tealGradLock" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#0f766e" />
+                <stop offset="50%" stop-color="#2dd4bf" />
+                <stop offset="100%" stop-color="#0d9488" />
+              </linearGradient>
+            </defs>
+            <rect width="200" height="200" rx="44" fill="url(#bgGradLock)" />
+            <rect x="6" y="6" width="188" height="188" rx="40" fill="none" stroke="url(#goldGradLock)" stroke-width="3" />
+            <path d="M52 136 C78 102, 122 118, 148 92 C126 128, 86 112, 52 136 Z" fill="url(#tealGradLock)" opacity="0.85" />
+            <text x="100" y="88" text-anchor="middle" fill="url(#goldGradLock)" font-family="Cairo, sans-serif" font-size="42" font-weight="800">يونس</text>
+            <text x="100" y="132" text-anchor="middle" fill="url(#goldGradLock)" font-family="Cairo, sans-serif" font-size="42" font-weight="800">الملا</text>
+            <text x="100" y="156" text-anchor="middle" fill="#e5d59c" font-family="Inter, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">YOUNIS AL-MULLA</text>
+            <line x1="36" y1="170" x2="62" y2="170" stroke="url(#goldGradLock)" stroke-width="1.5" opacity="0.7" />
+            <text x="100" y="174" text-anchor="middle" fill="#e5d59c" font-family="Cairo, sans-serif" font-size="11" font-weight="700">دفتر الحسابات</text>
+            <line x1="138" y1="170" x2="164" y2="170" stroke="url(#goldGradLock)" stroke-width="1.5" opacity="0.7" />
+          </svg>
+        </div>
+        <h1 id="lock-title" class="text-2xl font-extrabold tracking-tight">دفتر الحسابات</h1>
+      </div>
+
+      <form id="pin-form" class="mt-6 space-y-4">
+        <div>
+          <input
+            id="pin-input"
+            type="password"
+            inputmode="numeric"
+            maxlength="8"
+            placeholder="••••"
+            autocomplete="off"
+            class="w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3.5 text-center text-2xl font-bold tracking-[0.5em] text-white tabular-nums placeholder:tracking-widest placeholder:text-slate-600 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/30"
+          />
+          <p id="pin-error" class="mt-2 hidden text-center text-xs font-medium text-rose-400">الرمز السري غير صحيح، حاول مرة أخرى.</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5" dir="ltr">
+          <button type="button" data-digit="1" class="pin-key rounded-2xl bg-slate-800 py-3.5 text-lg font-bold text-white hover:bg-slate-700 active:scale-95 transition">1</button>
+          <button type="button" data-digit="2" class="pin-key rounded-2xl bg-slate-800 py-3.5 text-lg font-bold text-white hover:bg-slate-700 active:scale-95 transition">2</button>
+          <button type="button" data-digit="3" class="pin-key rounded-2xl bg-slate-800 py-3.5 text-lg font-bold text-white hover:bg-slate-700 active:scale-95 transition">3</button>
+          <button type="button" data-digit="4" class="pin-key rounded-2xl bg-slate-800 py-3.5 text-lg font-bold text-white hover:bg-slate-700 active:scale-95 transition">4</button>
+          <button type="button" data-digit="5" class="pin-key rounded-2xl bg-slate-800 py-3.5 text-lg font-bold text-white hover:bg-slate-700 active:scale-95 transition">5</button>
+          <button type="button" data-digit="6" class="pin-key rounded-2xl bg-slate-800 py-3.5 text-lg font-bold text-white hover:bg-slate-700 active:scale-95 transition">6</button>
+          <button type="button" data-digit="7" class="pin-key rounded-2xl bg-slate-800 py-3.5 text-lg font-bold text-white hover:bg-slate-700 active:scale-95 transition">7</button>
+          <button type="button" data-digit="8" class="pin-key rounded-2xl bg-slate-800 py-3.5 text-lg font-bold text-white hover:bg-slate-700 active:scale-95 transition">8</button>
+          <button type="button" data-digit="9" class="pin-key rounded-2xl bg-slate-800 py-3.5 text-lg font-bold text-white hover:bg-slate-700 active:scale-95 transition">9</button>
+          <button type="button" id="pin-clear" class="rounded-2xl bg-slate-800/60 py-3.5 text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">مسح</button>
+          <button type="button" data-digit="0" class="pin-key rounded-2xl bg-slate-800 py-3.5 text-lg font-bold text-white hover:bg-slate-700 active:scale-95 transition">0</button>
+          <button type="button" id="pin-back" class="rounded-2xl bg-slate-800/60 py-3.5 text-sm font-bold text-slate-300 hover:bg-slate-800 transition">⌫</button>
+        </div>
+
+        <button type="submit" class="w-full rounded-2xl bg-teal-600 py-3.5 text-base font-bold text-white shadow-lg shadow-teal-600/25 hover:bg-teal-500 active:scale-[0.99] transition">
+          فتح المنصة
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- التطبيق الرئيسي -->
+  <div id="app" class="hidden min-h-screen flex-col">
+    <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur no-print">
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+        <div class="flex items-center gap-3">
+          <div class="h-11 w-11 overflow-hidden rounded-xl shadow-sm ring-1 ring-amber-500/40 shrink-0">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="h-full w-full" aria-label="شعار يونس الملا — دفتر الحسابات">
+              <defs>
+                <linearGradient id="bgGradHead" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#0f2537" />
+                  <stop offset="50%" stop-color="#0b1b29" />
+                  <stop offset="100%" stop-color="#08141f" />
+                </linearGradient>
+                <linearGradient id="goldGradHead" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f7e39c" />
+                  <stop offset="50%" stop-color="#d4af37" />
+                  <stop offset="100%" stop-color="#b88920" />
+                </linearGradient>
+                <linearGradient id="tealGradHead" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#0f766e" />
+                  <stop offset="50%" stop-color="#2dd4bf" />
+                  <stop offset="100%" stop-color="#0d9488" />
+                </linearGradient>
+              </defs>
+              <rect width="200" height="200" rx="44" fill="url(#bgGradHead)" />
+              <rect x="6" y="6" width="188" height="188" rx="40" fill="none" stroke="url(#goldGradHead)" stroke-width="4" />
+              <path d="M52 136 C78 102, 122 118, 148 92 C126 128, 86 112, 52 136 Z" fill="url(#tealGradHead)" opacity="0.85" />
+              <text x="100" y="92" text-anchor="middle" fill="url(#goldGradHead)" font-family="Cairo, sans-serif" font-size="48" font-weight="800">يونس</text>
+              <text x="100" y="142" text-anchor="middle" fill="url(#goldGradHead)" font-family="Cairo, sans-serif" font-size="48" font-weight="800">الملا</text>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 id="platform-title" class="text-lg font-extrabold text-slate-900">دفتر الحسابات</h1>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-quick-add" class="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2 text-xs sm:text-sm font-bold text-white hover:bg-teal-700 transition">
+            <span>+ حركة جديدة</span>
+          </button>
+          <button id="btn-lock" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition" title="قفل الواجهة">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span class="hidden sm:inline">قفل</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 sm:px-6">
+        <button data-tab="dashboard" class="tab-btn border-b-2 border-teal-600 px-4 py-2.5 text-sm font-bold text-teal-700 whitespace-nowrap">
+          الرئيسية
+        </button>
+        <button data-tab="statement" class="tab-btn border-b-2 border-transparent px-4 py-2.5 text-sm font-semibold text-slate-500 hover:text-slate-800 whitespace-nowrap">
+          كشف حساب
+        </button>
+        <button data-tab="categories" class="tab-btn border-b-2 border-transparent px-4 py-2.5 text-sm font-semibold text-slate-500 hover:text-slate-800 whitespace-nowrap">
+          التصنيفات والتخصيص
+        </button>
+        <button data-tab="debts" class="tab-btn border-b-2 border-transparent px-4 py-2.5 text-sm font-semibold text-slate-500 hover:text-slate-800 whitespace-nowrap">
+          الديون
+        </button>
+        <button data-tab="settings" class="tab-btn border-b-2 border-transparent px-4 py-2.5 text-sm font-semibold text-slate-500 hover:text-slate-800 whitespace-nowrap">
+          الأعدادات
+        </button>
+      </nav>
+    </header>
+
+    <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 space-y-6">
+      <!-- بطاقات الملخص المالي (تظهر في الرئيسية فقط) -->
+      <section id="summary-cards" class="hidden grid grid-cols-1 gap-4 sm:grid-cols-3 no-print">
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500">إجمالي الدخل</span>
+            <span class="rounded-lg bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">دخل</span>
+          </div>
+          <div id="stat-income" class="mt-2 space-y-1 text-xl font-extrabold text-emerald-600 tabular-nums">0</div>
+          <p class="mt-1 text-xs text-slate-400">راتب شهري + دخل آخر</p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500">إجمالي المصروفات</span>
+            <span class="rounded-lg bg-rose-50 px-2 py-0.5 text-xs font-bold text-rose-700">خرج</span>
+          </div>
+          <div id="stat-expense" class="mt-2 space-y-1 text-xl font-extrabold text-rose-600 tabular-nums">0</div>
+          <p class="mt-1 text-xs text-slate-400">شخصية + سيارة + بيت</p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500">الرصيد المتبقي</span>
+            <span class="rounded-lg bg-teal-50 px-2 py-0.5 text-xs font-bold text-teal-700">صافي</span>
+          </div>
+          <div id="stat-balance" class="mt-2 space-y-1 text-xl font-extrabold text-slate-900 tabular-nums">0</div>
+          <p id="stat-count" class="mt-1 text-xs text-slate-400">0 حركة مسجلة</p>
+        </div>
+      </section>
+
+      <!-- تبويب 1: الرئيسية -->
+      <section id="tab-dashboard" class="tab-panel space-y-6">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h2 class="text-base font-extrabold text-slate-900">تسجيل حركة يومية</h2>
+                <span class="text-xs text-slate-400">قابل للتعديل بأي وقت</span>
+              </div>
+
+              <form id="tx-form" class="mt-4 space-y-4">
+                <input type="hidden" id="tx-type" value="expense" />
+                <div class="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
+                  <button type="button" data-type="expense" class="type-toggle rounded-lg bg-white py-2 text-sm font-bold text-rose-600 shadow-sm transition">
+                    خرج (مصروف)
+                  </button>
+                  <button type="button" data-type="income" class="type-toggle rounded-lg py-2 text-sm font-bold text-slate-600 transition">
+                    دخل (إيراد)
+                  </button>
+                </div>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div>
+                    <label class="mb-1 block text-xs font-bold text-slate-700">التصنيف</label>
+                    <select id="tx-category" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:border-teal-500 focus:bg-white focus:outline-none"></select>
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-xs font-bold text-slate-700">العملة</label>
+                    <select id="tx-currency" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold focus:border-teal-500 focus:bg-white focus:outline-none">
+                      <option value="ر.ي">يمني</option>
+                      <option value="ر.س">سعودي</option>
+                      <option value="$">دولار</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-xs font-bold text-slate-700">المبلغ</label>
+                    <input id="tx-amount" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold tabular-nums focus:border-teal-500 focus:bg-white focus:outline-none" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label class="mb-1 block text-xs font-bold text-slate-700">التاريخ</label>
+                    <input id="tx-date" type="date" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium tabular-nums focus:border-teal-500 focus:bg-white focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-xs font-bold text-slate-700">طريقة الدفع</label>
+                    <select id="tx-method" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:border-teal-500 focus:bg-white focus:outline-none">
+                      <option value="نقدي">نقدي</option>
+                      <option value="تحويل بنكي">تحويل بنكي</option>
+                      <option value="حوالة">حوالة</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="mb-1 block text-xs font-bold text-slate-700">ملاحظات / وصف</label>
+                  <input id="tx-notes" type="text" placeholder="مثال: بنزين السيارة، راتب شهر ديسمبر، مقاضي البيت..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm focus:border-teal-500 focus:bg-white focus:outline-none" />
+                </div>
+
+                <button type="submit" class="w-full rounded-xl bg-teal-600 py-3 text-sm font-bold text-white shadow-sm hover:bg-teal-700 transition">
+                  إضافة الحركة
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-6">
+            <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h2 class="text-base font-extrabold text-slate-900">توزيع المصروفات والدخل حسب التصنيف</h2>
+                <span class="text-xs text-slate-400">تحديث فوري</span>
+              </div>
+              <div id="breakdown-list" class="mt-4 space-y-3"></div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h2 class="text-base font-extrabold text-slate-900">أحدث الحركات اليومية</h2>
+                <button id="go-statement" class="text-xs font-bold text-teal-700 hover:underline">عرض كشف الحساب الكامل ←</button>
+              </div>
+              <div class="mt-3 overflow-x-auto">
+                <table class="w-full text-right text-sm">
+                  <thead>
+                    <tr class="border-b border-slate-100 text-xs font-bold text-slate-500">
+                      <th class="py-2.5 pe-2">التاريخ</th>
+                      <th class="py-2.5 px-2">التصنيف</th>
+                      <th class="py-2.5 px-2">الوصف</th>
+                      <th class="py-2.5 px-2">المبلغ</th>
+                      <th class="py-2.5 ps-2 text-left">إجراء</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recent-tx-body" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- تبويب 2: كشف حساب -->
+      <section id="tab-statement" class="tab-panel hidden space-y-5">
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm print-container">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">كشف حساب</h2>
+            </div>
+            <div class="flex flex-wrap gap-2 no-print">
+              <button id="btn-export-csv" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
+                تصدير بيانات
+              </button>
+              <button id="btn-print" class="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800 transition">
+                طباعة الكشف
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6 no-print">
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-600">من تاريخ</label>
+              <input id="filter-from" type="date" value="2027-01-01" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm tabular-nums" />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-600">إلى تاريخ</label>
+              <input id="filter-to" type="date" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm tabular-nums" />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-600">النوع</label>
+              <select id="filter-type" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+                <option value="all">الكل (دخل وخرج)</option>
+                <option value="income">دخل فقط</option>
+                <option value="expense">خرج فقط</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-600">العملة</label>
+              <select id="filter-currency" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+                <option value="all">كل العملات</option>
+                <option value="ر.ي">ر.ي</option>
+                <option value="ر.س">ر.س</option>
+                <option value="$">$</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-600">التصنيف</label>
+              <select id="filter-category" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+                <option value="all">كل التصنيفات</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-600">بحث</label>
+              <input id="filter-search" type="text" placeholder="ابحث في الملاحظات..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
+            </div>
+          </div>
+
+          <div class="mt-4 overflow-x-auto">
+            <table class="w-full text-right text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 text-xs font-bold text-slate-600">
+                  <th class="py-3 px-2">التاريخ</th>
+                  <th class="py-3 px-2">النوع</th>
+                  <th class="py-3 px-2">التصنيف</th>
+                  <th class="py-3 px-2">الطريقة</th>
+                  <th class="py-3 px-2">الوصف</th>
+                  <th class="py-3 px-2">المبلغ</th>
+                  <th class="py-3 px-2">الرصيد التراكمي</th>
+                  <th class="py-3 px-2 text-left no-print">تعديل/حذف</th>
+                </tr>
+              </thead>
+              <tbody id="statement-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- تبويب 3: التصنيفات والتخصيص -->
+      <section id="tab-categories" class="tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+            <h2 class="text-base font-extrabold text-slate-900">إدارة التصنيفات (إضافة وتعديل)</h2>
+            <p class="mt-1 text-xs text-slate-500">يمكنك إضافة تصنيفات جديدة أو إعادة تسمية الحالية في أي وقت.</p>
+
+            <form id="cat-form" class="mt-4 flex flex-wrap gap-2">
+              <select id="cat-type" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium">
+                <option value="expense">مصروف (خرج)</option>
+                <option value="income">دخل (إيراد)</option>
+              </select>
+              <input id="cat-name" type="text" required placeholder="اسم التصنيف الجديد..." class="flex-1 min-w-[160px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
+              <button type="submit" class="rounded-xl bg-teal-600 px-4 py-2 text-sm font-bold text-white hover:bg-teal-700">إضافة</button>
+            </form>
+
+            <div id="categories-list" class="mt-5 space-y-3"></div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold text-slate-900">تخصيص المنصة وملاحظات التطوير</h2>
+              <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200">
+                3 عملات مفعّلة
+              </span>
+            </div>
+
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-700">اسم المنصة</label>
+              <input id="custom-title" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
+            </div>
+
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-700">العملة الافتراضية الحالية</label>
+              <input id="custom-currency" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" placeholder="ر.ي" />
+            </div>
+
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-700">ملاحظات وأفكار المرحلة القادمة</label>
+              <textarea id="roadmap-notes" rows="5" class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm" placeholder="اكتب ملاحظاتك هنا..."></textarea>
+            </div>
+
+            <button id="btn-save-customization" class="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-800">
+              حفظ التخصيص والملاحظات
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- تبويب 4: الديون -->
+      <section id="tab-debts" class="tab-panel hidden space-y-4">
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">الديون (لك وعليك)</h2>
+              <p class="text-xs text-slate-500">مرتبطة تلقائياً بتسجيل الحركة اليومية وكشف الحساب.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="debts-count" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700 tabular-nums">0</span>
+            </div>
+          </div>
+
+          <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="rounded-xl border border-emerald-100 bg-emerald-50/70 p-4">
+              <div class="text-xs font-bold text-emerald-700">لك (ديون مستحقة لك)</div>
+              <div id="debt-for-me" class="mt-1 space-y-0.5 text-base font-extrabold text-emerald-800 tabular-nums">0</div>
+            </div>
+            <div class="rounded-xl border border-rose-100 bg-rose-50/70 p-4">
+              <div class="text-xs font-bold text-rose-700">عليك (ديون مستحقة عليك)</div>
+              <div id="debt-on-me" class="mt-1 space-y-0.5 text-base font-extrabold text-rose-800 tabular-nums">0</div>
+            </div>
+          </div>
+
+          <form id="debt-add-form" class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-12">
+            <select id="debt-kind" class="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold">
+              <option value="for_me">لك</option>
+              <option value="on_me">عليك</option>
+            </select>
+            <input id="debt-person" type="text" required placeholder="اسم الشخص / الجهة..." class="sm:col-span-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
+            <input id="debt-amount" type="number" step="0.01" min="0.01" required placeholder="المبلغ" class="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold tabular-nums" />
+            <select id="debt-currency" class="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold"></select>
+            <input id="debt-notes" type="text" placeholder="ملاحظات..." class="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
+            <button type="submit" class="sm:col-span-1 rounded-xl bg-teal-600 px-3 py-2 text-sm font-bold text-white hover:bg-teal-700">
+              إضافة
+            </button>
+          </form>
+
+          <div class="mt-4 overflow-x-auto">
+            <table class="w-full text-right text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 text-xs font-bold text-slate-600">
+                  <th class="py-2.5 px-2">التاريخ</th>
+                  <th class="py-2.5 px-2">النوع</th>
+                  <th class="py-2.5 px-2">الطرف</th>
+                  <th class="py-2.5 px-2">الملاحظات</th>
+                  <th class="py-2.5 px-2">المبلغ</th>
+                  <th class="py-2.5 px-2 text-left">إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="debts-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- تبويب 5: الأعدادات -->
+      <section id="tab-settings" class="tab-panel hidden">
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+            <h2 class="text-base font-extrabold text-slate-900">تغيير الرمز السري</h2>
+            <form id="change-pin-form" class="mt-4 space-y-3">
+              <div>
+                <label class="mb-1 block text-xs font-bold text-slate-700">الرمز السري الجديد (4 إلى 8 أرقام)</label>
+                <input id="new-pin" type="password" inputmode="numeric" minlength="4" maxlength="8" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm tabular-nums" />
+              </div>
+              <button type="submit" class="rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-teal-700">
+                تحديث الرمز السري
+              </button>
+            </form>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm space-y-4">
+            <h2 class="text-base font-extrabold text-slate-900">النسخ الاحتياطي والمشاركة</h2>
+            <p class="text-xs text-slate-500">صدّر نسخة احتياطية لمشاركتها أو نقلها إلى جهاز آخر، أو استعد نسخة سابقة.</p>
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-export-json" class="rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800">
+                تصدير نسخة احتياطية
+              </button>
+              <label class="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                <span>استيراد نسخة احتياطية</span>
+                <input id="import-json-input" type="file" accept="application/json" class="hidden" />
+              </label>
+              <button id="btn-reset-demo" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-700 hover:bg-rose-100">
+                إعادة ضبط البيانات التجريبية
+              </button>
+            </div>
+          </div>
+
+          <!-- بند تعديلات -->
+          <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm md:col-span-2 space-y-5">
+            <div class="border-b border-slate-100 pb-3">
+              <h2 class="text-base font-extrabold text-slate-900">تعديلات</h2>
+            </div>
+
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+              <!-- إضافة عملة -->
+              <div class="space-y-2">
+                <label class="block text-xs font-bold text-slate-700">إضافة عملة</label>
+                <form id="setting-currency-form" class="flex gap-2">
+                  <input id="setting-new-currency" type="text" required placeholder="مثال: د.إ أو يورو" class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
+                  <button type="submit" class="rounded-xl bg-teal-600 px-4 py-2 text-xs font-bold text-white hover:bg-teal-700">إضافة</button>
+                </form>
+                <div id="setting-currencies-list" class="flex flex-wrap gap-1.5 pt-1"></div>
+              </div>
+
+              <!-- إضافة طريقة الدفع -->
+              <div class="space-y-2">
+                <label class="block text-xs font-bold text-slate-700">إضافة طريقة الدفع</label>
+                <form id="setting-method-form" class="flex gap-2">
+                  <input id="setting-new-method" type="text" required placeholder="مثال: بطاقة ائتمان أو شيك" class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
+                  <button type="submit" class="rounded-xl bg-teal-600 px-4 py-2 text-xs font-bold text-white hover:bg-teal-700">إضافة</button>
+                </form>
+                <div id="setting-methods-list" class="flex flex-wrap gap-1.5 pt-1"></div>
+              </div>
+
+              <!-- تعديل الأيقونة -->
+              <div class="space-y-2">
+                <label class="block text-xs font-bold text-slate-700">تعديل الأيقونة</label>
+                <select id="setting-icon-style" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+                  <option value="default">الأيقونة الافتراضية</option>
+                  <option value="wallet">محفظة</option>
+                  <option value="chart">مخطط مالي</option>
+                  <option value="shield">درع أمان</option>
+                </select>
+              </div>
+
+              <!-- اللغة -->
+              <div class="space-y-2">
+                <label class="block text-xs font-bold text-slate-700">اللغة</label>
+                <select id="setting-language" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+                  <option value="ar">العربية</option>
+                  <option value="en">الإنجليزية</option>
+                </select>
+              </div>
+
+              <!-- تسجيل الدخول بنظام البصمة -->
+              <div class="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 px-4 py-3">
+                <div>
+                  <div class="text-xs font-bold text-slate-800">تسجيل الدخول بنظام البصمة</div>
+                  <div class="text-[11px] text-slate-500">استخدام بصمة الجهاز عند التوفر</div>
+                </div>
+                <input id="setting-biometric" type="checkbox" class="h-4 w-4 accent-teal-600" />
+              </div>
+
+              <!-- إظهار/إخفاء الرصيد عند فتح المنصة -->
+              <div class="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 px-4 py-3">
+                <div>
+                  <div class="text-xs font-bold text-slate-800">إخفاء الرصيد عند فتح المنصة</div>
+                  <div class="text-[11px] text-slate-500">تحديد ما إذا كان الرصيد يظهر مخفياً أم لا</div>
+                </div>
+                <input id="setting-hide-balance" type="checkbox" class="h-4 w-4 accent-teal-600" />
+              </div>
+
+              <!-- إظهار الرصيد الإجمالي لكل العملات -->
+              <div class="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 px-4 py-3 md:col-span-2">
+                <div>
+                  <div class="text-xs font-bold text-slate-800">إظهار الرصيد الإجمالي لكل العملات</div>
+                  <div class="text-[11px] text-slate-500">زر اختياري لإظهار أو إخفاء بطاقات ملخص الدخل والمصروفات والرصيد المتبقي</div>
+                </div>
+                <input id="setting-show-summary-cards" type="checkbox" class="h-4 w-4 accent-teal-600" />
+              </div>
+            </div>
+
+            <!-- تحديث المنصة -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4">
+              <span class="text-xs text-slate-500">تحديث بيانات وواجهة المنصة</span>
+              <div class="flex gap-2">
+                <button id="btn-save-settings-mods" type="button" class="rounded-xl bg-teal-600 px-4 py-2 text-xs font-bold text-white hover:bg-teal-700">حفظ التعديلات</button>
+                <button id="btn-refresh-platform" type="button" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">تحديث المنصة</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- العملات وأسعار الصرف والتقريب -->
+          <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm md:col-span-2 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h2 class="text-base font-extrabold text-slate-900">العملات وأسعار الصرف والتقريب</h2>
+                <p class="text-xs text-slate-500">تفعيل/إيقاف العملات، تحديد العملة الأساسية للتقارير (is_base)، سجل أسعار الصرف، وقواعد التقريب.</p>
+              </div>
+              <span id="base-currency-badge" class="rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-teal-700">الأساس: ر.ي</span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+              <!-- العملات المفعّلة والعملة الأساسية -->
+              <div class="lg:col-span-7 space-y-2">
+                <div class="text-xs font-bold text-slate-700">العملات المفعّلة وتحديد العملة الأساسية (is_base)</div>
+                <div id="fx-currencies-list" class="space-y-2"></div>
+              </div>
+
+              <!-- قواعد التقريب -->
+              <form id="rounding-form" class="lg:col-span-5 rounded-xl border border-slate-100 bg-slate-50/70 p-4 space-y-3">
+                <div class="text-xs font-extrabold text-slate-800">قواعد التقريب (العرض والتصدير)</div>
+                <div>
+                  <label class="mb-1 block text-xs font-bold text-slate-700">عدد الخانات العشرية</label>
+                  <select id="rounding-decimals" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold tabular-nums">
+                    <option value="0">0 خانات (أرقام صحيحة)</option>
+                    <option value="1">1 خانة عشرية</option>
+                    <option value="2">2 خانة عشرية</option>
+                    <option value="3">3 خانات عشرية</option>
+                  </select>
+                </div>
+                <button type="submit" class="w-full rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800">
+                  حفظ قاعدة التقريب
+                </button>
+              </form>
+            </div>
+
+            <!-- جدول أسعار الصرف -->
+            <div class="space-y-3 border-t border-slate-100 pt-4">
+              <div class="text-xs font-extrabold text-slate-800">إدخال سعر صرف مرجعي أو يومي</div>
+              <form id="fx-rate-form" class="grid grid-cols-1 gap-2 sm:grid-cols-12">
+                <select id="fx-currency-select" class="sm:col-span-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold"></select>
+                <input id="fx-rate-input" type="number" step="0.0001" min="0.0001" required placeholder="السعر مقابل العملة الأساسية" class="sm:col-span-4 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold tabular-nums" />
+                <input id="fx-note-input" type="text" placeholder="ملاحظة (مرجعي / يومي)..." class="sm:col-span-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
+                <button type="submit" class="sm:col-span-2 rounded-xl bg-teal-600 px-4 py-2 text-xs font-bold text-white hover:bg-teal-700">
+                  تسجيل السعر
+                </button>
+              </form>
+              <p class="text-[11px] text-slate-500">ملاحظة: تحديث سعر الصرف لا يمس القيود القديمة المثبتة في كشف الحساب.</p>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-right text-sm">
+                  <thead>
+                    <tr class="border-b border-slate-200 text-xs font-bold text-slate-600">
+                      <th class="py-2.5 px-2">التاريخ والوقت</th>
+                      <th class="py-2.5 px-2">العملة</th>
+                      <th class="py-2.5 px-2">السعر (مقابل الأساس)</th>
+                      <th class="py-2.5 px-2">ملاحظة</th>
+                    </tr>
+                  </thead>
+                  <tbody id="fx-history-body" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- الفترات والأقفال (Periods & Locks) -->
+          <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm md:col-span-2 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h2 class="text-base font-extrabold text-slate-900">الفترات والأقفال</h2>
+                <p class="text-xs text-slate-500">قفل الأشهر المالية (YYYY-MM) لمنع التعديل أو الحذف، وتحديد الحد الأقصى للتعديل بأثر رجعي.</p>
+              </div>
+              <span id="locked-periods-count" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700 tabular-nums">0</span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
+              <form id="period-lock-form" class="md:col-span-7 flex flex-wrap gap-2 items-end">
+                <div class="flex-1 min-w-[160px]">
+                  <label class="mb-1 block text-xs font-bold text-slate-700">إغلاق شهر مالي (YYYY-MM)</label>
+                  <input id="period-month-input" type="month" value="2027-01" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm tabular-nums" />
+                </div>
+                <button type="submit" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800">
+                  قفل الفترة
+                </button>
+              </form>
+
+              <form id="retro-limit-form" class="md:col-span-5 flex flex-wrap gap-2 items-end">
+                <div class="flex-1 min-w-[140px]">
+                  <label class="mb-1 block text-xs font-bold text-slate-700">الحد الأقصى للتعديل بأثر رجعي (أيام)</label>
+                  <input id="retro-days-input" type="number" min="0" max="3650" value="7" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold tabular-nums" />
+                </div>
+                <button type="submit" class="rounded-xl bg-teal-600 px-4 py-2 text-xs font-bold text-white hover:bg-teal-700">
+                  حفظ الحد
+                </button>
+              </form>
+            </div>
+
+            <div id="unlock-reason-box" class="hidden rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 space-y-2">
+              <div class="text-xs font-extrabold text-amber-900">فتح قفل استثنائي للفترة: <span id="unlock-period-label" class="tabular-nums"></span></div>
+              <input id="unlock-reason-input" type="text" placeholder="اكتب سبب فتح القفل الاستثنائي (مطلوب)..." class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm" />
+              <div class="flex justify-end gap-2">
+                <button id="cancel-unlock-period" type="button" class="rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs font-bold text-amber-900">إلغاء</button>
+                <button id="confirm-unlock-period" type="button" class="rounded-xl bg-amber-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-amber-700">تأكيد فتح القفل</button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-right text-sm">
+                <thead>
+                  <tr class="border-b border-slate-200 text-xs font-bold text-slate-600">
+                    <th class="py-2.5 px-2">الفترة (YYYY-MM)</th>
+                    <th class="py-2.5 px-2">الحالة</th>
+                    <th class="py-2.5 px-2">تاريخ القفل</th>
+                    <th class="py-2.5 px-2 text-left">إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="periods-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- المستخدمون والأدوار (Users & Roles) -->
+          <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm md:col-span-2 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h2 class="text-base font-extrabold text-slate-900">المستخدمون والأدوار</h2>
+                <p class="text-xs text-slate-500">إضافة مستخدم، تعطيل/تفعيل الحساب، ربطه بفرع أو صندوق محدد، واختيار الدور الجاهز.</p>
+              </div>
+              <span id="users-count" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700 tabular-nums">1</span>
+            </div>
+
+            <form id="user-add-form" class="grid grid-cols-1 gap-2 sm:grid-cols-12">
+              <input id="user-name" type="text" required placeholder="اسم المستخدم..." class="sm:col-span-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
+              <input id="user-pin" type="password" inputmode="numeric" minlength="4" maxlength="8" placeholder="رمز الدخول (4-8 أرقام)" class="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm tabular-nums" />
+              <select id="user-role" class="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold">
+                <option value="admin">مدير النظام</option>
+                <option value="accountant">محاسب / مراجع</option>
+                <option value="entry">مُدخل بيانات</option>
+                <option value="viewer">مُشاهد فقط</option>
+                <option value="custom">صلاحيات مخصصة</option>
+              </select>
+              <input id="user-branch" type="text" placeholder="الفرع / الصندوق" class="sm:col-span-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
+              <button type="submit" class="sm:col-span-2 rounded-xl bg-teal-600 px-4 py-2 text-sm font-bold text-white hover:bg-teal-700">
+                إضافة مستخدم
+              </button>
+              <div class="sm:col-span-12 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2 text-xs font-semibold text-slate-700">
+                <span class="font-bold text-slate-500">الصلاحيات:</span>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input id="perm-add" type="checkbox" checked class="h-3.5 w-3.5 accent-teal-600" />
+                  إضافة حركات
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input id="perm-edit" type="checkbox" class="h-3.5 w-3.5 accent-teal-600" />
+                  تعديل وحذف
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input id="perm-statement" type="checkbox" checked class="h-3.5 w-3.5 accent-teal-600" />
+                  عرض كشف الحساب
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input id="perm-debts" type="checkbox" class="h-3.5 w-3.5 accent-teal-600" />
+                  الديون
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input id="perm-settings" type="checkbox" class="h-3.5 w-3.5 accent-teal-600" />
+                  الإعدادات والتصنيفات
+                </label>
+              </div>
+            </form>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-right text-sm">
+                <thead>
+                  <tr class="border-b border-slate-200 text-xs font-bold text-slate-600">
+                    <th class="py-2.5 px-2">المستخدم</th>
+                    <th class="py-2.5 px-2">الدور</th>
+                    <th class="py-2.5 px-2">الصلاحيات</th>
+                    <th class="py-2.5 px-2">الفرع / الصندوق</th>
+                    <th class="py-2.5 px-2">الحالة</th>
+                    <th class="py-2.5 px-2 text-left">إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="users-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- نافذة تعديل حركة -->
+  <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm no-print">
+    <div class="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-extrabold text-slate-900">تعديل الحركة</h3>
+        <button id="close-edit-modal" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
+      </div>
+      <form id="edit-form" class="mt-4 space-y-4">
+        <input type="hidden" id="edit-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="mb-1 block text-xs font-bold text-slate-700">النوع</label>
+            <select id="edit-type" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+              <option value="expense">خرج (مصروف)</option>
+              <option value="income">دخل (إيراد)</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-bold text-slate-700">التصنيف</label>
+            <select id="edit-category" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="mb-1 block text-xs font-bold text-slate-700">المبلغ</label>
+            <input id="edit-amount" type="number" step="0.01" min="0.01" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold tabular-nums" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-bold text-slate-700">العملة</label>
+            <select id="edit-currency" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold">
+              <option value="ر.ي">ر.ي</option>
+              <option value="ر.س">ر.س</option>
+              <option value="$">$</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-bold text-slate-700">التاريخ</label>
+            <input id="edit-date" type="date" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm tabular-nums" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-bold text-slate-700">الطريقة</label>
+            <select id="edit-method" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+              <option value="نقدي">نقدي</option>
+              <option value="تحويل بنكي">تحويل بنكي</option>
+              <option value="حوالة">حوالة</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-bold text-slate-700">ملاحظات</label>
+          <input id="edit-notes" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancel-edit-modal" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">إلغاء</button>
+          <button type="submit" class="rounded-xl bg-teal-600 px-5 py-2 text-sm font-bold text-white hover:bg-teal-700">حفظ التعديلات</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تأكيد الحذف -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm no-print">
+    <div class="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl">
+      <h3 class="text-base font-extrabold text-slate-900">تأكيد حذف الحركة</h3>
+      <p class="mt-2 text-sm text-slate-500">هل أنت متأكد من حذف هذه الحركة؟ سيتم توثيق الحذف في سجل التعديلات.</p>
+      <div class="mt-5 flex justify-center gap-2">
+        <button id="cancel-delete" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600">إلغاء</button>
+        <button id="confirm-delete" class="rounded-xl bg-rose-600 px-5 py-2 text-sm font-bold text-white hover:bg-rose-700">حذف نهائي</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'daftar_alhisabat_v1';
+      const CURRENCIES = ['ر.ي', 'ر.س', '$'];
+      const METHODS = ['نقدي', 'تحويل بنكي', 'حوالة'];
+      const START_DATE_2027 = '2027-01-01';
+      const todayISO = START_DATE_2027;
+
+      const lockScreen = document.getElementById('lock-screen');
+      const appEl = document.getElementById('app');
+      const pinInput = document.getElementById('pin-input');
+      const pinError = document.getElementById('pin-error');
+
+      function createDefaultState() {
+        return {
+          pin: '2027',
+          title: 'دفتر الحسابات',
+          currency: 'ر.ي',
+          currencies: [...CURRENCIES],
+          enabledCurrencies: [...CURRENCIES],
+          baseCurrency: 'ر.ي',
+          roundingDecimals: 0,
+          fxRates: { 'ر.ي': 1, 'ر.س': 1, '$': 1 },
+          fxHistory: [],
+          methods: [...METHODS],
+          language: 'ar',
+          iconStyle: 'default',
+          biometricEnabled: false,
+          hideBalanceOnOpen: false,
+          showSummaryCards: false,
+          lockedPeriods: [],
+          retroEditDays: 7,
+          roadmapNotes: 'المرحلة القادمة:\n1. ربط قاعدة بيانات سحابية للعمل المشترك.',
+          categories: {
+            income: ['راتب شهري', 'دخل آخر'],
+            expense: ['مصروفات شخصية', 'مصروفات السيارة', 'مصروفات البيت'],
+          },
+          debts: [],
+          users: [
+            {
+              id: 'u_admin',
+              name: 'المدير الرئيسي',
+              role: 'admin',
+              branch: 'الصندوق الرئيسي',
+              active: true,
+              pin: '',
+              perms: { add: true, edit: true, statement: true, debts: true, settings: true },
+            },
+          ],
+          transactions: [
+            { id: 't1', type: 'income', category: 'راتب شهري', amount: 250000, currency: 'ر.ي', date: todayISO, method: 'تحويل بنكي', notes: 'راتب الشهر الأساسي' },
+            { id: 't2', type: 'expense', category: 'مصروفات البيت', amount: 45000, currency: 'ر.ي', date: todayISO, method: 'نقدي', notes: 'مقاضي وخضار' },
+            { id: 't3', type: 'expense', category: 'مصروفات السيارة', amount: 18000, currency: 'ر.ي', date: todayISO, method: 'نقدي', notes: 'وقود' },
+            { id: 't4', type: 'expense', category: 'مصروفات شخصية', amount: 12000, currency: 'ر.ي', date: todayISO, method: 'حوالة', notes: 'مستلزمات شخصية' },
+          ],
+          auditLog: [
+            { id: 'a1', text: 'تم تهيئة المنصة بالبيانات التجريبية الأولية', time: new Date().toLocaleString('ar-YE') },
+          ],
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          const currencies = Array.isArray(parsed.currencies) && parsed.currencies.length ? parsed.currencies : def.currencies;
+          const enabledCurrencies = Array.isArray(parsed.enabledCurrencies) && parsed.enabledCurrencies.length
+            ? parsed.enabledCurrencies.filter((c) => currencies.includes(c))
+            : [...currencies];
+          return {
+            ...def,
+            ...parsed,
+            categories: {
+              income: Array.isArray(parsed.categories?.income) ? parsed.categories.income : def.categories.income,
+              expense: Array.isArray(parsed.categories?.expense) ? parsed.categories.expense : def.categories.expense,
+            },
+            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : def.transactions,
+            debts: Array.isArray(parsed.debts) ? parsed.debts : [],
+            users: Array.isArray(parsed.users) && parsed.users.length ? parsed.users : def.users,
+            auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog : def.auditLog,
+            lockedPeriods: Array.isArray(parsed.lockedPeriods) ? parsed.lockedPeriods : [],
+            retroEditDays: Number.isFinite(Number(parsed.retroEditDays)) ? Math.max(0, Number(parsed.retroEditDays)) : def.retroEditDays,
+            currencies,
+            enabledCurrencies: enabledCurrencies.length ? enabledCurrencies : [...currencies],
+            baseCurrency: currencies.includes(parsed.baseCurrency) ? parsed.baseCurrency : (parsed.currency || currencies[0] || 'ر.ي'),
+            roundingDecimals: Number.isFinite(Number(parsed.roundingDecimals)) ? Math.min(3, Math.max(0, Number(parsed.roundingDecimals))) : 0,
+            fxRates: parsed.fxRates && typeof parsed.fxRates === 'object' ? parsed.fxRates : def.fxRates,
+            fxHistory: Array.isArray(parsed.fxHistory) ? parsed.fxHistory : [],
+            methods: Array.isArray(parsed.methods) && parsed.methods.length ? parsed.methods : def.methods,
+          };
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let pendingDeleteId = null;
+      let currentUser = null;
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function roundAmount(amount) {
+        const dec = Number.isFinite(Number(state.roundingDecimals)) ? Number(state.roundingDecimals) : 0;
+        const factor = Math.pow(10, dec);
+        return Math.round((Number(amount) || 0) * factor) / factor;
+      }
+
+      function formatMoney(amount, cur) {
+        const dec = Number.isFinite(Number(state.roundingDecimals)) ? Number(state.roundingDecimals) : 0;
+        const val = roundAmount(amount);
+        const symbol = cur || state.baseCurrency || state.currency || 'ر.ي';
+        return val.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + ' ' + symbol;
+      }
+
+      function addAudit(text) {
+        state.auditLog.unshift({
+          id: 'a_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          text,
+          time: new Date().toLocaleString('ar-YE'),
+        });
+        if (state.auditLog.length > 300) state.auditLog.length = 300;
+        saveState();
+      }
+
+      function showToast(message, isError) {
+        const toast = document.getElementById('toast');
+        const dot = document.getElementById('toast-dot');
+        const msg = document.getElementById('toast-message');
+        msg.textContent = message;
+        dot.className = 'h-2.5 w-2.5 rounded-full ' + (isError ? 'bg-rose-400' : 'bg-emerald-400');
+        toast.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toast.classList.add('hidden'), 2600);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      function hasNearbyDuplicate({ type, amount, currency, date, category, notes }) {
+        const targetAmt = Number(amount);
+        const targetTime = new Date(date || todayISO).getTime();
+        const targetNotes = (notes || '').trim().toLowerCase();
+        const twoDaysMs = 2 * 24 * 60 * 60 * 1000;
+
+        return state.transactions.some((t) => {
+          if (t.type !== type) return false;
+          if ((t.currency || state.currency || 'ر.ي') !== currency) return false;
+          if (Number(t.amount) !== targetAmt) return false;
+          const tTime = new Date(t.date || todayISO).getTime();
+          if (Math.abs(tTime - targetTime) > twoDaysMs) return false;
+          const sameCat = (t.category || '') === (category || '');
+          const tNotes = (t.notes || '').trim().toLowerCase();
+          const sameNotes = targetNotes && tNotes && (tNotes.includes(targetNotes) || targetNotes.includes(tNotes));
+          return sameCat || sameNotes;
+        });
+      }
+
+      function getPeriodKey(dateStr) {
+        return String(dateStr || todayISO).slice(0, 7);
+      }
+
+      function isPeriodLocked(dateStr) {
+        const period = getPeriodKey(dateStr);
+        return (state.lockedPeriods || []).some((p) => p.period === period);
+      }
+
+      function isOutsideRetroLimit(dateStr) {
+        const limitDays = Number(state.retroEditDays);
+        if (!limitDays || limitDays <= 0) return false;
+        const txTime = new Date(dateStr || todayISO).getTime();
+        const refTime = new Date(todayISO).getTime();
+        if (Number.isNaN(txTime) || Number.isNaN(refTime)) return false;
+        const diffDays = (refTime - txTime) / (24 * 60 * 60 * 1000);
+        return diffDays > limitDays;
+      }
+
+      function unlockApp(userObj) {
+        currentUser = userObj || null;
+        lockScreen.classList.add('hidden');
+        appEl.classList.remove('hidden');
+        appEl.classList.add('flex');
+        applyUserPermissions();
+        renderAll();
+      }
+
+      function applyUserPermissions() {
+        const p = currentUser?.perms || { add: true, edit: true, statement: true, debts: true, settings: true };
+        const btnQuickAdd = document.getElementById('btn-quick-add');
+        const txForm = document.getElementById('tx-form');
+        const tabStatement = document.querySelector('.tab-btn[data-tab="statement"]');
+        const tabCategories = document.querySelector('.tab-btn[data-tab="categories"]');
+        const tabDebts = document.querySelector('.tab-btn[data-tab="debts"]');
+        const tabSettings = document.querySelector('.tab-btn[data-tab="settings"]');
+
+        if (btnQuickAdd) btnQuickAdd.classList.toggle('hidden', !p.add);
+        if (txForm) txForm.classList.toggle('opacity-50', !p.add);
+        if (txForm) txForm.querySelector('button[type="submit"]').disabled = !p.add;
+        if (tabStatement) tabStatement.classList.toggle('hidden', !p.statement);
+        if (tabDebts) tabDebts.classList.toggle('hidden', !p.debts);
+        if (tabCategories) tabCategories.classList.toggle('hidden', !p.settings);
+        if (tabSettings) tabSettings.classList.toggle('hidden', !p.settings);
+      }
+
+      function lockApp() {
+        currentUser = null;
+        pinInput.value = '';
+        pinError.classList.add('hidden');
+        appEl.classList.add('hidden');
+        appEl.classList.remove('flex');
+        lockScreen.classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.pin-key').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (pinInput.value.length < 8) {
+            pinInput.value += btn.dataset.digit;
+            pinError.classList.add('hidden');
+          }
+        });
+      });
+      document.getElementById('pin-clear').addEventListener('click', () => { pinInput.value = ''; });
+      document.getElementById('pin-back').addEventListener('click', () => { pinInput.value = pinInput.value.slice(0, -1); });
+      document.getElementById('pin-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = pinInput.value.trim();
+        if (entered === String(state.pin)) {
+          const adminUser = (state.users || []).find((u) => u.id === 'u_admin') || {
+            id: 'u_admin',
+            name: 'المدير الرئيسي',
+            role: 'admin',
+            perms: { add: true, edit: true, statement: true, debts: true, settings: true },
+          };
+          unlockApp(adminUser);
+          return;
+        }
+        const matchedUser = (state.users || []).find((u) => u.active && u.pin && String(u.pin) === entered);
+        if (matchedUser) {
+          unlockApp(matchedUser);
+          showToast(`مرحباً ${matchedUser.name}`);
+        } else {
+          pinError.classList.remove('hidden');
+          pinInput.select();
+        }
+      });
+      document.getElementById('btn-lock').addEventListener('click', lockApp);
+
+      // التبويبات
+      const summaryCards = document.getElementById('summary-cards');
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach((b) => {
+            b.className = 'tab-btn border-b-2 border-transparent px-4 py-2.5 text-sm font-semibold text-slate-500 hover:text-slate-800 whitespace-nowrap';
+          });
+          btn.className = 'tab-btn border-b-2 border-teal-600 px-4 py-2.5 text-sm font-bold text-teal-700 whitespace-nowrap';
+          document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+          const panel = document.getElementById('tab-' + tab);
+          if (panel) panel.classList.remove('hidden');
+          if (summaryCards) {
+            summaryCards.classList.toggle('hidden', tab !== 'dashboard' || !state.showSummaryCards);
+          }
+        });
+      });
+
+      document.getElementById('btn-quick-add').addEventListener('click', () => {
+        document.querySelector('.tab-btn[data-tab="dashboard"]').click();
+        document.getElementById('tx-amount').focus();
+      });
+      document.getElementById('go-statement').addEventListener('click', () => {
+        document.querySelector('.tab-btn[data-tab="statement"]').click();
+      });
+
+      // نموذج الحركة اليومية
+      const txTypeInput = document.getElementById('tx-type');
+      const txCategorySelect = document.getElementById('tx-category');
+      const txDateInput = document.getElementById('tx-date');
+      txDateInput.value = todayISO;
+
+      function populateCategorySelect(selectEl, type, selectedValue) {
+        const list = state.categories[type] || [];
+        selectEl.innerHTML = list.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        if (selectedValue && list.includes(selectedValue)) selectEl.value = selectedValue;
+      }
+
+      document.querySelectorAll('.type-toggle').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const type = btn.dataset.type;
+          txTypeInput.value = type;
+          document.querySelectorAll('.type-toggle').forEach((b) => {
+            b.className = 'type-toggle rounded-lg py-2 text-sm font-bold text-slate-600 transition';
+          });
+          btn.className = 'type-toggle rounded-lg bg-white py-2 text-sm font-bold shadow-sm transition ' + (type === 'income' ? 'text-emerald-600' : 'text-rose-600');
+          populateCategorySelect(txCategorySelect, type);
+        });
+      });
+
+      document.getElementById('tx-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const type = txTypeInput.value || 'expense';
+        const category = txCategorySelect.value;
+        const currency = document.getElementById('tx-currency').value || state.baseCurrency || state.currency || 'ر.ي';
+        const amount = parseFloat(document.getElementById('tx-amount').value);
+        const date = txDateInput.value || todayISO;
+        const method = document.getElementById('tx-method').value;
+        const notes = document.getElementById('tx-notes').value.trim();
+
+        if (!category || !(amount > 0)) {
+          showToast('يرجى إدخال مبلغ صحيح واختيار تصنيف.', true);
+          return;
+        }
+
+        if (isPeriodLocked(date)) {
+          showToast(`الفترة المالية (${getPeriodKey(date)}) مقفلة ولا يمكن إضافة حركات فيها.`, true);
+          return;
+        }
+
+        const isDuplicate = hasNearbyDuplicate({ type, amount, currency, date, category, notes });
+        if (isDuplicate) {
+          showToast('تنبيه: توجد حركة مشابهة بنفس النوع والمبلغ والعملة والتصنيف/الوصف خلال يومين — تم إيقاف الحفظ.', true);
+          return;
+        }
+
+        const tx = {
+          id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          type,
+          category,
+          amount,
+          currency,
+          date,
+          method,
+          notes,
+        };
+        state.transactions.unshift(tx);
+        addAudit(`إضافة ${type === 'income' ? 'دخل' : 'خرج'}: ${formatMoney(amount, currency)} (${category})`);
+        document.getElementById('tx-amount').value = '';
+        document.getElementById('tx-notes').value = '';
+        renderAll();
+        showToast('تمت إضافة الحركة بنجاح.');
+      });
+
+      // نافذة تعديل الحركة
+      const editModal = document.getElementById('edit-modal');
+      const editTypeSelect = document.getElementById('edit-type');
+      const editCategorySelect = document.getElementById('edit-category');
+
+      editTypeSelect.addEventListener('change', () => {
+        populateCategorySelect(editCategorySelect, editTypeSelect.value);
+      });
+
+      window.openEditTx = function (id) {
+        const tx = state.transactions.find((t) => t.id === id);
+        if (!tx) return;
+        if (isPeriodLocked(tx.date)) {
+          showToast(`لا يمكن تعديل حركة ضمن فترة مقفلة (${getPeriodKey(tx.date)}).`, true);
+          return;
+        }
+        if (isOutsideRetroLimit(tx.date)) {
+          showToast(`تجاوزت هذه الحركة الحد الأقصى للتعديل بأثر رجعي (${state.retroEditDays} يوم).`, true);
+          return;
+        }
+        document.getElementById('edit-id').value = tx.id;
+        editTypeSelect.value = tx.type;
+        populateCategorySelect(editCategorySelect, tx.type, tx.category);
+        document.getElementById('edit-amount').value = tx.amount;
+        document.getElementById('edit-currency').value = tx.currency || state.currency || 'ر.ي';
+        document.getElementById('edit-date').value = tx.date || todayISO;
+        document.getElementById('edit-method').value = tx.method || 'نقدي';
+        document.getElementById('edit-notes').value = tx.notes || '';
+        editModal.classList.remove('hidden');
+        editModal.classList.add('flex');
+      };
+
+      function closeEditModal() {
+        editModal.classList.add('hidden');
+        editModal.classList.remove('flex');
+      }
+      document.getElementById('close-edit-modal').addEventListener('click', closeEditModal);
+      document.getElementById('cancel-edit-modal').addEventListener('click', closeEditModal);
+
+      document.getElementById('edit-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('edit-id').value;
+        const idx = state.transactions.findIndex((t) => t.id === id);
+        if (idx === -1) return;
+        const type = editTypeSelect.value;
+        const category = editCategorySelect.value;
+        const amount = parseFloat(document.getElementById('edit-amount').value);
+        const currency = document.getElementById('edit-currency').value || state.currency || 'ر.ي';
+        const date = document.getElementById('edit-date').value;
+        const method = document.getElementById('edit-method').value;
+        const notes = document.getElementById('edit-notes').value.trim();
+        if (!(amount > 0)) return;
+
+        state.transactions[idx] = { ...state.transactions[idx], type, category, amount, currency, date, method, notes };
+        addAudit(`تعديل حركة: ${formatMoney(amount, currency)} (${category})`);
+        closeEditModal();
+        renderAll();
+        showToast('تم حفظ التعديلات.');
+      });
+
+      const deleteModal = document.getElementById('delete-modal');
+      window.openDeleteTx = function (id) {
+        const tx = state.transactions.find((t) => t.id === id);
+        if (tx && isPeriodLocked(tx.date)) {
+          showToast(`لا يمكن حذف حركة ضمن فترة مقفلة (${getPeriodKey(tx.date)}).`, true);
+          return;
+        }
+        if (tx && isOutsideRetroLimit(tx.date)) {
+          showToast(`تجاوزت هذه الحركة الحد الأقصى للحذف بأثر رجعي (${state.retroEditDays} يوم).`, true);
+          return;
+        }
+        pendingDeleteId = id;
+        deleteModal.classList.remove('hidden');
+        deleteModal.classList.add('flex');
+      };
+      function closeDeleteModal() {
+        pendingDeleteId = null;
+        deleteModal.classList.add('hidden');
+        deleteModal.classList.remove('flex');
+      }
+      document.getElementById('cancel-delete').addEventListener('click', closeDeleteModal);
+      document.getElementById('confirm-delete').addEventListener('click', () => {
+        if (!pendingDeleteId) return;
+        const tx = state.transactions.find((t) => t.id === pendingDeleteId);
+        state.transactions = state.transactions.filter((t) => t.id !== pendingDeleteId);
+        addAudit(`حذف حركة: ${tx ? formatMoney(tx.amount, tx.currency) + ' (' + tx.category + ')' : pendingDeleteId}`);
+        closeDeleteModal();
+        renderAll();
+        showToast('تم حذف الحركة.');
+      });
+
+      // الديون (لك وعليك) المرتبطة بالحركة اليومية وكشف الحساب
+      document.getElementById('debt-add-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const kind = document.getElementById('debt-kind').value;
+        const person = document.getElementById('debt-person').value.trim();
+        const amount = parseFloat(document.getElementById('debt-amount').value);
+        const currency = document.getElementById('debt-currency').value || state.baseCurrency || state.currency || 'ر.ي';
+        const notes = document.getElementById('debt-notes').value.trim();
+        if (!person || !(amount > 0)) return;
+
+        if (isPeriodLocked(todayISO)) {
+          showToast(`الفترة المالية (${getPeriodKey(todayISO)}) مقفلة ولا يمكن تسجيل ديون فيها.`, true);
+          return;
+        }
+
+        const isForMe = kind === 'for_me';
+        const categoryName = isForMe ? 'ديون لك' : 'ديون عليك';
+        const txType = isForMe ? 'expense' : 'income';
+        if (!state.categories[txType].includes(categoryName)) {
+          state.categories[txType].push(categoryName);
+        }
+
+        const txId = 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        const debtNote = `${isForMe ? 'دين لك عند' : 'دين عليك لـ'} ${person}${notes ? ' — ' + notes : ''}`;
+        const isDuplicateDebt = hasNearbyDuplicate({
+          type: txType,
+          amount,
+          currency,
+          date: todayISO,
+          category: categoryName,
+          notes: person,
+        });
+        if (isDuplicateDebt) {
+          showToast('تنبيه: يوجد دين مشابه بنفس النوع والمبلغ والعملة والجهة خلال يومين — تم إيقاف الحفظ.', true);
+          return;
+        }
+        const debt = {
+          id: 'd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          txId,
+          kind,
+          person,
+          amount,
+          currency,
+          date: todayISO,
+          notes,
+        };
+        state.debts.unshift(debt);
+
+        state.transactions.unshift({
+          id: txId,
+          type: txType,
+          category: categoryName,
+          amount,
+          currency,
+          date: todayISO,
+          method: 'نقدي',
+          notes: debtNote,
+        });
+
+        addAudit(`تسجيل ${isForMe ? 'دين لك' : 'دين عليك'}: ${person} (${formatMoney(amount, currency)})`);
+        document.getElementById('debt-person').value = '';
+        document.getElementById('debt-amount').value = '';
+        document.getElementById('debt-notes').value = '';
+        renderAll();
+        showToast('تم تسجيل الدين وربطه بالحركة اليومية وكشف الحساب.');
+      });
+
+      window.deleteDebtEntry = function (id) {
+        const debt = (state.debts || []).find((d) => d.id === id);
+        if (!debt) return;
+        if (isPeriodLocked(debt.date)) {
+          showToast(`لا يمكن حذف دين ضمن فترة مقفلة (${getPeriodKey(debt.date)}).`, true);
+          return;
+        }
+        state.debts = state.debts.filter((d) => d.id !== id);
+        if (debt.txId) {
+          state.transactions = state.transactions.filter((t) => t.id !== debt.txId);
+        }
+        addAudit(`حذف دين: ${debt.person} (${formatMoney(debt.amount, debt.currency)})`);
+        renderAll();
+        showToast('تم حذف الدين والحركة المرتبطة به.');
+      };
+
+      // كشف الحساب والفلترة
+      function getFilteredTransactions() {
+        const from = document.getElementById('filter-from').value;
+        const to = document.getElementById('filter-to').value;
+        const type = document.getElementById('filter-type').value;
+        const currency = document.getElementById('filter-currency').value;
+        const category = document.getElementById('filter-category').value;
+        const search = document.getElementById('filter-search').value.trim().toLowerCase();
+
+        return state.transactions
+          .filter((t) => {
+            if (from && t.date < from) return false;
+            if (to && t.date > to) return false;
+            if (type !== 'all' && t.type !== type) return false;
+            if (currency !== 'all' && (t.currency || state.currency) !== currency) return false;
+            if (category !== 'all' && t.category !== category) return false;
+            if (search && !(t.notes || '').toLowerCase().includes(search) && !(t.category || '').toLowerCase().includes(search)) return false;
+            return true;
+          })
+          .sort((a, b) => a.date.localeCompare(b.date));
+      }
+
+      ['filter-from', 'filter-to', 'filter-type', 'filter-currency', 'filter-category', 'filter-search'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', renderStatement);
+        document.getElementById(id).addEventListener('change', renderStatement);
+      });
+
+      // تصدير البيانات (مع تطبيق قاعدة التقريب)
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        const filtered = getFilteredTransactions();
+        const header = ['التاريخ', 'النوع', 'التصنيف', 'العملة', 'الطريقة', 'الوصف', 'المبلغ'];
+        const lines = [header.join(',')];
+        filtered.forEach((t) => {
+          const row = [
+            t.date,
+            t.type === 'income' ? 'دخل' : 'خرج',
+            `"${(t.category || '').replace(/"/g, '""')}"`,
+            t.currency || state.currency,
+            `"${(t.method || '').replace(/"/g, '""')}"`,
+            `"${(t.notes || '').replace(/"/g, '""')}"`,
+            roundAmount(t.amount),
+          ];
+          lines.push(row.join(','));
+        });
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `statement-${todayISO}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('تم تصدير ملف البيانات.');
+      });
+
+      // طباعة تقرير كشف الحساب
+      document.getElementById('btn-print').addEventListener('click', () => {
+        const filtered = getFilteredTransactions();
+        const from = document.getElementById('filter-from').value || 'البداية';
+        const to = document.getElementById('filter-to').value || 'النهاية';
+        const totals = {};
+        let running = {};
+
+        const rowsHtml = filtered.map((t) => {
+          const amt = Number(t.amount) || 0;
+          const cur = t.currency || state.currency || 'ر.ي';
+          if (!totals[cur]) totals[cur] = { credit: 0, debit: 0 };
+          if (!running[cur]) running[cur] = 0;
+
+          let credit = '';
+          let debit = '';
+          if (t.type === 'income') {
+            totals[cur].credit += amt;
+            running[cur] += amt;
+            credit = formatMoney(amt, cur);
+          } else {
+            totals[cur].debit += amt;
+            running[cur] -= amt;
+            debit = formatMoney(amt, cur);
+          }
+
+          return `
+            <tr>
+              <td>${escapeHtml(t.date)}</td>
+              <td>${escapeHtml(t.category)}</td>
+              <td>${escapeHtml(t.method || '-')}</td>
+              <td>${escapeHtml(t.notes || '-')}</td>
+              <td style="color:#059669;font-weight:700">${credit}</td>
+              <td style="color:#e11d48;font-weight:700">${debit}</td>
+              <td style="font-weight:700">${formatMoney(running[cur], cur)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const summaryHtml = Object.entries(totals).map(([cur, v]) => {
+          const net = v.credit - v.debit;
+          return `<div style="margin-bottom:6px"><strong>${escapeHtml(cur)}:</strong> إجمالي الدائن: ${formatMoney(v.credit, cur)} | إجمالي المدين: ${formatMoney(v.debit, cur)} | الصافي: ${formatMoney(net, cur)}</div>`;
+        }).join('') || '<div>لا توجد عمليات في هذه الفترة.</div>';
+
+        const win = window.open('', '_blank');
+        if (!win) {
+          window.print();
+          return;
+        }
+        win.document.write(`
+          <!DOCTYPE html>
+          <html lang="ar" dir="rtl">
+          <head>
+            <meta charset="UTF-8" />
+            <title>تقرير كشف حساب</title>
+            <style>
+              body { font-family: 'Cairo', sans-serif; padding: 24px; color: #0f172a; }
+              h1 { margin: 0 0 6px; font-size: 20px; }
+              .meta { color: #475569; font-size: 13px; margin-bottom: 16px; }
+              table { width: 100%; border-collapse: collapse; font-size: 12px; }
+              th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: right; }
+              th { background: #f1f5f9; }
+              .summary { margin-top: 16px; padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; }
+            </style>
+          </head>
+          <body>
+            <h1>${escapeHtml(state.title)} — تقرير كشف حساب</h1>
+            <div class="meta">الفترة: من ${escapeHtml(from)} إلى ${escapeHtml(to)} | العملة الأساسية: ${escapeHtml(state.baseCurrency || state.currency)}</div>
+            <table>
+              <thead>
+                <tr>
+                  <th>التاريخ</th>
+                  <th>التصنيف</th>
+                  <th>الطريقة</th>
+                  <th>الوصف</th>
+                  <th>دائن (دخل)</th>
+                  <th>مدين (خرج)</th>
+                  <th>الرصيد التراكمي</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml || '<tr><td colspan="7" style="text-align:center">لا توجد عمليات</td></tr>'}</tbody>
+            </table>
+            <div class="summary">${summaryHtml}</div>
+            <script>window.onload = function(){ window.print(); };<\/script>
+          </body>
+          </html>
+        `);
+        win.document.close();
+      });
+
+      // التصنيفات والتخصيص
+      document.getElementById('cat-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const type = document.getElementById('cat-type').value;
+        const name = document.getElementById('cat-name').value.trim();
+        if (!name) return;
+        if (!state.categories[type].includes(name)) {
+          state.categories[type].push(name);
+          addAudit(`إضافة تصنيف (${type === 'income' ? 'دخل' : 'خرج'}): ${name}`);
+          document.getElementById('cat-name').value = '';
+          renderAll();
+          showToast('تمت إضافة التصنيف.');
+        }
+      });
+
+      window.renameCategory = function (type, oldName) {
+        const nextName = prompt('أدخل الاسم الجديد للتصنيف:', oldName);
+        if (!nextName || !nextName.trim() || nextName.trim() === oldName) return;
+        const trimmed = nextName.trim();
+        state.categories[type] = state.categories[type].map((c) => (c === oldName ? trimmed : c));
+        state.transactions.forEach((t) => {
+          if (t.type === type && t.category === oldName) t.category = trimmed;
+        });
+        addAudit(`إعادة تسمية تصنيف من "${oldName}" إلى "${trimmed}"`);
+        renderAll();
+        showToast('تم تحديث اسم التصنيف.');
+      };
+
+      document.getElementById('btn-save-customization').addEventListener('click', () => {
+        const title = document.getElementById('custom-title').value.trim() || 'دفتر الحسابات';
+        const currency = document.getElementById('custom-currency').value.trim() || 'ر.ي';
+        const notes = document.getElementById('roadmap-notes').value;
+        state.title = title;
+        state.currency = currency;
+        state.baseCurrency = currency;
+        state.roadmapNotes = notes;
+        addAudit('تحديث تخصيص المنصة وملاحظات التطوير');
+        renderAll();
+        showToast('تم حفظ التخصيص.');
+      });
+
+      // الأمان والنسخ الاحتياطي
+      document.getElementById('change-pin-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const newPin = document.getElementById('new-pin').value.trim();
+        if (!/^\d{4,8}$/.test(newPin)) {
+          showToast('الرمز السري يجب أن يكون من 4 إلى 8 أرقام.', true);
+          return;
+        }
+        state.pin = newPin;
+        addAudit('تحديث الرمز السري للواجهة');
+        document.getElementById('new-pin').value = '';
+        showToast('تم تحديث الرمز السري.');
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `daftar-backup-${todayISO}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('تم تصدير النسخة الاحتياطية.');
+      });
+
+      document.getElementById('import-json-input').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(reader.result);
+            if (!imported || !Array.isArray(imported.transactions)) throw new Error('Invalid');
+            state = { ...createDefaultState(), ...imported };
+            addAudit('استيراد نسخة احتياطية');
+            renderAll();
+            showToast('تم استيراد البيانات بنجاح.');
+          } catch (err) {
+            showToast('ملف النسخة الاحتياطية غير صالح.', true);
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        if (!confirm('إعادة ضبط البيانات التجريبية؟')) return;
+        state = createDefaultState();
+        saveState();
+        renderAll();
+        showToast('تمت إعادة الضبط.');
+      });
+
+      // إعدادات بند تعديلات
+      document.getElementById('setting-currency-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('setting-new-currency');
+        const cur = input.value.trim();
+        if (!cur) return;
+        if (!state.currencies.includes(cur)) {
+          state.currencies.push(cur);
+          if (!state.enabledCurrencies.includes(cur)) state.enabledCurrencies.push(cur);
+          if (!state.fxRates[cur]) state.fxRates[cur] = 1;
+          addAudit(`إضافة عملة جديدة: ${cur}`);
+          renderAll();
+          showToast('تمت إضافة العملة.');
+        }
+        input.value = '';
+      });
+
+      document.getElementById('setting-method-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('setting-new-method');
+        const method = input.value.trim();
+        if (!method) return;
+        if (!state.methods.includes(method)) {
+          state.methods.push(method);
+          addAudit(`إضافة طريقة دفع جديدة: ${method}`);
+          renderAll();
+          showToast('تمت إضافة طريقة الدفع.');
+        }
+        input.value = '';
+      });
+
+      document.getElementById('btn-save-settings-mods').addEventListener('click', () => {
+        state.iconStyle = document.getElementById('setting-icon-style').value;
+        state.language = document.getElementById('setting-language').value;
+        state.biometricEnabled = document.getElementById('setting-biometric').checked;
+        state.hideBalanceOnOpen = document.getElementById('setting-hide-balance').checked;
+        state.showSummaryCards = document.getElementById('setting-show-summary-cards').checked;
+        document.documentElement.lang = state.language;
+        document.documentElement.dir = state.language === 'en' ? 'ltr' : 'rtl';
+        addAudit('تحديث إعدادات بند تعديلات');
+        renderAll();
+        showToast('تم حفظ التعديلات.');
+      });
+
+      document.getElementById('setting-show-summary-cards').addEventListener('change', (e) => {
+        state.showSummaryCards = e.target.checked;
+        saveState();
+        if (summaryCards) {
+          const dashboardVisible = !document.getElementById('tab-dashboard').classList.contains('hidden');
+          summaryCards.classList.toggle('hidden', !dashboardVisible || !state.showSummaryCards);
+        }
+      });
+
+      document.getElementById('btn-refresh-platform').addEventListener('click', () => {
+        saveState();
+        renderAll();
+        showToast('تم تحديث المنصة.');
+      });
+
+      // العملات وأسعار الصرف والتقريب
+      window.toggleCurrencyEnabled = function (cur) {
+        const list = Array.isArray(state.enabledCurrencies) ? [...state.enabledCurrencies] : [...state.currencies];
+        if (list.includes(cur)) {
+          if (list.length <= 1) {
+            showToast('يجب أن تبقى عملة واحدة مفعّلة على الأقل.', true);
+            return;
+          }
+          state.enabledCurrencies = list.filter((c) => c !== cur);
+          if (state.baseCurrency === cur) {
+            state.baseCurrency = state.enabledCurrencies[0];
+            state.currency = state.baseCurrency;
+          }
+        } else {
+          list.push(cur);
+          state.enabledCurrencies = list;
+        }
+        addAudit(`تحديث حالة العملة ${cur}`);
+        renderAll();
+      };
+
+      window.setBaseCurrency = function (cur) {
+        if (!state.enabledCurrencies.includes(cur)) {
+          state.enabledCurrencies.push(cur);
+        }
+        state.baseCurrency = cur;
+        state.currency = cur;
+        addAudit(`تحديد العملة الأساسية للتقارير (is_base): ${cur}`);
+        renderAll();
+        showToast(`تم تحديد ${cur} كعملة أساسية للتقارير.`);
+      };
+
+      document.getElementById('rounding-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const dec = Math.min(3, Math.max(0, parseInt(document.getElementById('rounding-decimals').value, 10) || 0));
+        state.roundingDecimals = dec;
+        addAudit(`تحديث قاعدة التقريب إلى ${dec} خانات عشرية`);
+        renderAll();
+        showToast('تم حفظ قاعدة التقريب.');
+      });
+
+      document.getElementById('fx-rate-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const cur = document.getElementById('fx-currency-select').value;
+        const rate = parseFloat(document.getElementById('fx-rate-input').value);
+        const note = document.getElementById('fx-note-input').value.trim() || 'سعر مرجعي/يومي';
+        if (!cur || !(rate > 0)) return;
+        state.fxRates[cur] = rate;
+        state.fxHistory.unshift({
+          id: 'fx_' + Date.now(),
+          currency: cur,
+          rate,
+          note,
+          time: new Date().toLocaleString('ar-YE'),
+        });
+        if (state.fxHistory.length > 100) state.fxHistory.length = 100;
+        addAudit(`تحديث سعر صرف ${cur}: ${rate} (${note}) — دون المساس بالقيود القديمة`);
+        document.getElementById('fx-rate-input').value = '';
+        document.getElementById('fx-note-input').value = '';
+        renderAll();
+        showToast('تم تسجيل سعر الصرف في السجل التاريخي.');
+      });
+
+      function renderCurrenciesAndFx() {
+        const allCurs = state.currencies && state.currencies.length ? state.currencies : CURRENCIES;
+        const enabled = state.enabledCurrencies && state.enabledCurrencies.length ? state.enabledCurrencies : allCurs;
+        const base = state.baseCurrency || enabled[0] || 'ر.ي';
+
+        const badge = document.getElementById('base-currency-badge');
+        if (badge) badge.textContent = `الأساس: ${base}`;
+
+        const roundingSel = document.getElementById('rounding-decimals');
+        if (roundingSel) roundingSel.value = String(state.roundingDecimals ?? 0);
+
+        const listEl = document.getElementById('fx-currencies-list');
+        if (listEl) {
+          listEl.innerHTML = allCurs.map((cur) => {
+            const isEnabled = enabled.includes(cur);
+            const isBase = cur === base;
+            const rate = state.fxRates?.[cur] ?? 1;
+            return `
+              <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-extrabold text-slate-800">${escapeHtml(cur)}</span>
+                  ${isBase ? '<span class="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-bold text-teal-800">is_base</span>' : ''}
+                  <span class="text-xs text-slate-500 tabular-nums">سعر: ${rate}</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  ${!isBase ? `<button type="button" onclick="setBaseCurrency('${escapeHtml(cur).replace(/'/g, "\\'")}')" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100">تعيين كأساس</button>` : ''}
+                  <button type="button" onclick="toggleCurrencyEnabled('${escapeHtml(cur).replace(/'/g, "\\'")}')" class="rounded-lg px-2.5 py-1 text-[11px] font-bold ${isEnabled ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-slate-200 text-slate-600 hover:bg-slate-300'}">
+                    ${isEnabled ? 'مفعّلة' : 'موقوفة'}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const fxSelect = document.getElementById('fx-currency-select');
+        if (fxSelect) {
+          fxSelect.innerHTML = allCurs.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        }
+
+        const historyBody = document.getElementById('fx-history-body');
+        if (historyBody) {
+          historyBody.innerHTML = (state.fxHistory || []).map((h) => `
+            <tr>
+              <td class="py-2 px-2 text-xs text-slate-500 tabular-nums whitespace-nowrap">${escapeHtml(h.time)}</td>
+              <td class="py-2 px-2 text-xs font-bold text-slate-800">${escapeHtml(h.currency)}</td>
+              <td class="py-2 px-2 text-xs font-extrabold text-teal-700 tabular-nums">${escapeHtml(String(h.rate))}</td>
+              <td class="py-2 px-2 text-xs text-slate-600">${escapeHtml(h.note || '-')}</td>
+            </tr>
+          `).join('') || '<tr><td colspan="4" class="py-4 text-center text-xs text-slate-400">لا توجد تحديثات سابقة لأسعار الصرف.</td></tr>';
+        }
+      }
+
+      // الفترات والأقفال (Periods & Locks)
+      let pendingUnlockPeriod = null;
+
+      document.getElementById('period-lock-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const period = document.getElementById('period-month-input').value;
+        if (!/^\d{4}-\d{2}$/.test(period)) return;
+        if (!Array.isArray(state.lockedPeriods)) state.lockedPeriods = [];
+        if (state.lockedPeriods.some((p) => p.period === period)) {
+          showToast('هذه الفترة مقفلة بالفعل.', true);
+          return;
+        }
+        state.lockedPeriods.push({ period, lockedAt: new Date().toLocaleString('ar-YE') });
+        state.lockedPeriods.sort((a, b) => b.period.localeCompare(a.period));
+        addAudit(`قفل الفترة المالية: ${period}`);
+        renderAll();
+        showToast(`تم قفل الفترة ${period}.`);
+      });
+
+      document.getElementById('retro-limit-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const days = Math.max(0, parseInt(document.getElementById('retro-days-input').value, 10) || 0);
+        state.retroEditDays = days;
+        addAudit(`تحديث الحد الأقصى للتعديل بأثر رجعي: ${days} يوم`);
+        renderAll();
+        showToast('تم حفظ الحد الأقصى للتعديل بأثر رجعي.');
+      });
+
+      window.requestUnlockPeriod = function (period) {
+        pendingUnlockPeriod = period;
+        document.getElementById('unlock-period-label').textContent = period;
+        document.getElementById('unlock-reason-input').value = '';
+        document.getElementById('unlock-reason-box').classList.remove('hidden');
+        document.getElementById('unlock-reason-input').focus();
+      };
+
+      document.getElementById('cancel-unlock-period').addEventListener('click', () => {
+        pendingUnlockPeriod = null;
+        document.getElementById('unlock-reason-box').classList.add('hidden');
+      });
+
+      document.getElementById('confirm-unlock-period').addEventListener('click', () => {
+        const reason = document.getElementById('unlock-reason-input').value.trim();
+        if (!reason) {
+          showToast('يرجى كتابة سبب واضح لفتح القفل الاستثنائي.', true);
+          return;
+        }
+        if (!pendingUnlockPeriod) return;
+        const period = pendingUnlockPeriod;
+        state.lockedPeriods = (state.lockedPeriods || []).filter((p) => p.period !== period);
+        addAudit(`فتح قفل استثنائي للفترة ${period} — السبب: ${reason}`);
+        pendingUnlockPeriod = null;
+        document.getElementById('unlock-reason-box').classList.add('hidden');
+        renderAll();
+        showToast(`تم فتح قفل الفترة ${period} وتوثيق السبب.`);
+      });
+
+      function renderPeriods() {
+        const periods = state.lockedPeriods || [];
+        const countEl = document.getElementById('locked-periods-count');
+        if (countEl) countEl.textContent = String(periods.length);
+        const retroInput = document.getElementById('retro-days-input');
+        if (retroInput && document.activeElement !== retroInput) {
+          retroInput.value = String(state.retroEditDays ?? 7);
+        }
+        const body = document.getElementById('periods-body');
+        if (!body) return;
+        body.innerHTML = periods.map((p) => `
+          <tr>
+            <td class="py-2.5 px-2 text-xs font-extrabold tabular-nums text-slate-800">${escapeHtml(p.period)}</td>
+            <td class="py-2.5 px-2 text-xs"><span class="rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700">مقفلة</span></td>
+            <td class="py-2.5 px-2 text-xs text-slate-500 tabular-nums">${escapeHtml(p.lockedAt || '-')}</td>
+            <td class="py-2.5 px-2 text-left whitespace-nowrap">
+              <button type="button" onclick="requestUnlockPeriod('${escapeHtml(p.period)}')" class="rounded-lg px-2.5 py-1 text-xs font-bold text-amber-700 hover:bg-amber-50">فتح قفل استثنائي</button>
+            </td>
+          </tr>
+        `).join('') || '<tr><td colspan="4" class="py-5 text-center text-xs text-slate-400">لا توجد فترات مالية مقفلة.</td></tr>';
+      }
+
+      // المستخدمون والأدوار (Users & Roles)
+      const ROLE_LABELS = {
+        admin: 'مدير النظام',
+        accountant: 'محاسب / مراجع',
+        entry: 'مُدخل بيانات',
+        viewer: 'مُشاهد فقط',
+        custom: 'صلاحيات مخصصة',
+      };
+
+      const ROLE_PRESETS = {
+        admin: { add: true, edit: true, statement: true, debts: true, settings: true },
+        accountant: { add: true, edit: true, statement: true, debts: true, settings: false },
+        entry: { add: true, edit: false, statement: false, debts: false, settings: false },
+        viewer: { add: false, edit: false, statement: true, debts: false, settings: false },
+      };
+
+      const userRoleSelect = document.getElementById('user-role');
+      if (userRoleSelect) {
+        userRoleSelect.addEventListener('change', () => {
+          const preset = ROLE_PRESETS[userRoleSelect.value];
+          if (!preset) return;
+          document.getElementById('perm-add').checked = preset.add;
+          document.getElementById('perm-edit').checked = preset.edit;
+          document.getElementById('perm-statement').checked = preset.statement;
+          document.getElementById('perm-debts').checked = preset.debts;
+          document.getElementById('perm-settings').checked = preset.settings;
+        });
+      }
+
+      const userAddForm = document.getElementById('user-add-form');
+      if (userAddForm) {
+        userAddForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('user-name').value.trim();
+          const pin = document.getElementById('user-pin').value.trim();
+          const role = document.getElementById('user-role').value;
+          const branch = document.getElementById('user-branch').value.trim() || 'الصندوق الرئيسي';
+          if (!name) return;
+          if (pin && !/^\d{4,8}$/.test(pin)) {
+            showToast('رمز الدخول يجب أن يكون من 4 إلى 8 أرقام.', true);
+            return;
+          }
+          const perms = {
+            add: document.getElementById('perm-add').checked,
+            edit: document.getElementById('perm-edit').checked,
+            statement: document.getElementById('perm-statement').checked,
+            debts: document.getElementById('perm-debts').checked,
+            settings: document.getElementById('perm-settings').checked,
+          };
+
+          if (!Array.isArray(state.users)) state.users = [];
+          state.users.push({
+            id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            name,
+            pin,
+            role,
+            branch,
+            perms,
+            active: true,
+          });
+          addAudit(`إضافة مستخدم: ${name} (${ROLE_LABELS[role] || role}) — ${branch}`);
+          document.getElementById('user-name').value = '';
+          document.getElementById('user-pin').value = '';
+          document.getElementById('user-branch').value = '';
+          renderAll();
+          showToast('تمت إضافة المستخدم مع صلاحياته بنجاح.');
+        });
+      }
+
+      window.toggleUserActive = function (id) {
+        const user = (state.users || []).find((u) => u.id === id);
+        if (!user) return;
+        user.active = !user.active;
+        addAudit(`${user.active ? 'تفعيل' : 'تعطيل'} حساب المستخدم: ${user.name}`);
+        renderAll();
+        showToast(user.active ? 'تم تفعيل الحساب.' : 'تم تعطيل الحساب.');
+      };
+
+      window.deleteUserEntry = function (id) {
+        const user = (state.users || []).find((u) => u.id === id);
+        if (!user) return;
+        if ((state.users || []).length <= 1) {
+          showToast('لا يمكن حذف آخر مستخدم في المنصة.', true);
+          return;
+        }
+        state.users = state.users.filter((u) => u.id !== id);
+        addAudit(`حذف مستخدم: ${user.name}`);
+        renderAll();
+        showToast('تم حذف المستخدم.');
+      };
+
+      function renderUsers() {
+        const users = state.users || [];
+        const countEl = document.getElementById('users-count');
+        if (countEl) countEl.textContent = String(users.length);
+        const body = document.getElementById('users-body');
+        if (!body) return;
+
+        const permSummary = (perms) => {
+          if (!perms) return 'الكل';
+          const names = [];
+          if (perms.add) names.push('إضافة');
+          if (perms.edit) names.push('تعديل/حذف');
+          if (perms.statement) names.push('كشف حساب');
+          if (perms.debts) names.push('ديون');
+          if (perms.settings) names.push('إعدادات');
+          return names.length ? names.join('، ') : 'عرض فقط';
+        };
+
+        body.innerHTML = users.map((u) => `
+          <tr>
+            <td class="py-2.5 px-2 text-xs font-bold text-slate-800">${escapeHtml(u.name)}${u.pin ? ' <span class="text-[10px] text-teal-600">(برمز)</span>' : ''}</td>
+            <td class="py-2.5 px-2 text-xs font-semibold text-teal-700">${escapeHtml(ROLE_LABELS[u.role] || u.role)}</td>
+            <td class="py-2.5 px-2 text-[11px] text-slate-600">${escapeHtml(permSummary(u.perms))}</td>
+            <td class="py-2.5 px-2 text-xs text-slate-600">${escapeHtml(u.branch || 'الصندوق الرئيسي')}</td>
+            <td class="py-2.5 px-2 text-xs">
+              <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold ${u.active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">
+                ${u.active ? 'نشط' : 'معطّل'}
+              </span>
+            </td>
+            <td class="py-2.5 px-2 text-left whitespace-nowrap">
+              <button type="button" onclick="toggleUserActive('${u.id}')" class="rounded-lg px-2 py-1 text-xs font-bold text-amber-700 hover:bg-amber-50">
+                ${u.active ? 'تعطيل' : 'تفعيل'}
+              </button>
+              <button type="button" onclick="deleteUserEntry('${u.id}')" class="rounded-lg px-2 py-1 text-xs font-bold text-rose-600 hover:bg-rose-50">
+                حذف
+              </button>
+            </td>
+          </tr>
+        `).join('') || '<tr><td colspan="6" class="py-5 text-center text-xs text-slate-400">لا يوجد مستخدمون.</td></tr>';
+      }
+
+      // العرض (Render)
+      function renderSummary() {
+        const listCurs = state.enabledCurrencies && state.enabledCurrencies.length ? state.enabledCurrencies : CURRENCIES;
+        const incomeByCur = {};
+        const expenseByCur = {};
+        listCurs.forEach((c) => { incomeByCur[c] = 0; expenseByCur[c] = 0; });
+
+        state.transactions.forEach((t) => {
+          const cur = listCurs.includes(t.currency) ? t.currency : (state.baseCurrency || state.currency || 'ر.ي');
+          const amt = Number(t.amount) || 0;
+          if (t.type === 'income') incomeByCur[cur] += amt;
+          else expenseByCur[cur] += amt;
+        });
+
+        const renderCurrencyLines = (mapFn) => listCurs.map((cur) => `<div class="text-sm font-extrabold tabular-nums">${state.hideBalanceOnOpen ? '•••••' : mapFn(cur)}</div>`).join('');
+
+        document.getElementById('stat-income').innerHTML = renderCurrencyLines((c) => formatMoney(incomeByCur[c], c));
+        document.getElementById('stat-expense').innerHTML = renderCurrencyLines((c) => formatMoney(expenseByCur[c], c));
+        document.getElementById('stat-balance').innerHTML = renderCurrencyLines((c) => formatMoney(incomeByCur[c] - expenseByCur[c], c));
+        document.getElementById('stat-count').textContent = `${state.transactions.length} حركة مسجلة`;
+      }
+
+      function renderBreakdown() {
+        const container = document.getElementById('breakdown-list');
+        const allCats = [
+          ...(state.categories.income || []).map((c) => ({ type: 'income', name: c })),
+          ...(state.categories.expense || []).map((c) => ({ type: 'expense', name: c })),
+        ];
+        container.innerHTML = allCats.map((cat) => {
+          const sums = {};
+          state.transactions
+            .filter((t) => t.type === cat.type && t.category === cat.name)
+            .forEach((t) => {
+              const cur = t.currency || state.currency || 'ر.ي';
+              sums[cur] = (sums[cur] || 0) + (Number(t.amount) || 0);
+            });
+          const label = Object.entries(sums).map(([c, v]) => formatMoney(v, c)).join(' • ') || formatMoney(0, state.currency);
+          return `
+            <div class="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5">
+              <div class="flex items-center gap-2">
+                <span class="h-2.5 w-2.5 rounded-full ${cat.type === 'income' ? 'bg-emerald-500' : 'bg-rose-500'}"></span>
+                <span class="text-xs font-bold text-slate-800">${escapeHtml(cat.name)}</span>
+              </div>
+              <span class="text-xs font-extrabold tabular-nums ${cat.type === 'income' ? 'text-emerald-700' : 'text-rose-700'}">${label}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderRecent() {
+        const body = document.getElementById('recent-tx-body');
+        const latest = [...state.transactions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+        body.innerHTML = latest.map((t) => {
+          const isIncome = t.type === 'income';
+          return `
+            <tr>
+              <td class="py-2.5 pe-2 text-xs tabular-nums whitespace-nowrap">${escapeHtml(t.date)}</td>
+              <td class="py-2.5 px-2 text-xs font-bold ${isIncome ? 'text-emerald-700' : 'text-rose-700'}">${escapeHtml(t.category)}</td>
+              <td class="py-2.5 px-2 text-xs text-slate-600">${escapeHtml(t.notes || '-')}</td>
+              <td class="py-2.5 px-2 text-xs font-extrabold tabular-nums whitespace-nowrap ${isIncome ? 'text-emerald-600' : 'text-rose-600'}">${isIncome ? '+' : '-'}${formatMoney(t.amount, t.currency)}</td>
+              <td class="py-2.5 ps-2 text-left whitespace-nowrap">
+                <button onclick="openEditTx('${t.id}')" class="rounded-lg px-2 py-1 text-xs font-bold text-teal-700 hover:bg-teal-50">تعديل</button>
+                <button onclick="openDeleteTx('${t.id}')" class="rounded-lg px-2 py-1 text-xs font-bold text-rose-600 hover:bg-rose-50">حذف</button>
+              </td>
+            </tr>
+          `;
+        }).join('') || '<tr><td colspan="5" class="py-5 text-center text-xs text-slate-400">لا توجد حركات بعد.</td></tr>';
+      }
+
+      function renderStatement() {
+        const filtered = getFilteredTransactions();
+        const runningByCur = {};
+        const body = document.getElementById('statement-body');
+        body.innerHTML = filtered.map((t) => {
+          const amt = Number(t.amount) || 0;
+          const cur = t.currency || state.currency || 'ر.ي';
+          runningByCur[cur] = (runningByCur[cur] || 0) + (t.type === 'income' ? amt : -amt);
+          const isIncome = t.type === 'income';
+          return `
+            <tr>
+              <td class="py-2.5 px-2 text-xs tabular-nums whitespace-nowrap">${escapeHtml(t.date)}</td>
+              <td class="py-2.5 px-2 text-xs font-bold ${isIncome ? 'text-emerald-600' : 'text-rose-600'}">${isIncome ? 'دخل' : 'خرج'}</td>
+              <td class="py-2.5 px-2 text-xs font-semibold text-slate-800">${escapeHtml(t.category)}</td>
+              <td class="py-2.5 px-2 text-xs text-slate-500">${escapeHtml(t.method || '-')}</td>
+              <td class="py-2.5 px-2 text-xs text-slate-600">${escapeHtml(t.notes || '-')}</td>
+              <td class="py-2.5 px-2 text-xs font-bold tabular-nums whitespace-nowrap">${formatMoney(amt, cur)}</td>
+              <td class="py-2.5 px-2 text-xs font-extrabold tabular-nums whitespace-nowrap">${formatMoney(runningByCur[cur], cur)}</td>
+              <td class="py-2.5 px-2 text-left whitespace-nowrap no-print">
+                <button onclick="openEditTx('${t.id}')" class="rounded-lg px-2 py-1 text-xs font-bold text-teal-700 hover:bg-teal-50">تعديل</button>
+                <button onclick="openDeleteTx('${t.id}')" class="rounded-lg px-2 py-1 text-xs font-bold text-rose-600 hover:bg-rose-50">حذف</button>
+              </td>
+            </tr>
+          `;
+        }).join('') || '<tr><td colspan="8" class="py-6 text-center text-xs text-slate-400">لا توجد حركات مطابقة للفلاتر.</td></tr>';
+      }
+
+      function renderCategories() {
+        const list = document.getElementById('categories-list');
+        const renderGroup = (type, title, badgeClass) => `
+          <div>
+            <div class="mb-2 text-xs font-extrabold text-slate-600">${title}</div>
+            <div class="flex flex-wrap gap-2">
+              ${(state.categories[type] || []).map((c) => `
+                <button type="button" onclick="renameCategory('${type}', '${escapeHtml(c).replace(/'/g, "\\'")}')" class="rounded-xl px-3 py-1.5 text-xs font-bold ${badgeClass} hover:opacity-85">
+                  ${escapeHtml(c)} ✎
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        list.innerHTML = renderGroup('income', 'تصنيفات الدخل', 'bg-emerald-50 text-emerald-800') + renderGroup('expense', 'تصنيفات المصروفات', 'bg-rose-50 text-rose-800');
+
+        const filterCat = document.getElementById('filter-category');
+        const prev = filterCat.value;
+        const allNames = [...new Set([...(state.categories.income || []), ...(state.categories.expense || [])])];
+        filterCat.innerHTML = '<option value="all">كل التصنيفات</option>' + allNames.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        if (allNames.includes(prev)) filterCat.value = prev;
+      }
+
+      function renderDebts() {
+        const debts = state.debts || [];
+        const debtsCount = document.getElementById('debts-count');
+        if (debtsCount) debtsCount.textContent = String(debts.length);
+
+        const listCurs = state.enabledCurrencies && state.enabledCurrencies.length ? state.enabledCurrencies : CURRENCIES;
+        const forMe = {};
+        const onMe = {};
+        listCurs.forEach((c) => { forMe[c] = 0; onMe[c] = 0; });
+
+        debts.forEach((d) => {
+          const cur = listCurs.includes(d.currency) ? d.currency : (state.baseCurrency || state.currency || 'ر.ي');
+          const amt = Number(d.amount) || 0;
+          if (d.kind === 'for_me') forMe[cur] += amt;
+          else onMe[cur] += amt;
+        });
+
+        const renderLines = (map) => listCurs.map((c) => `<div>${formatMoney(map[c], c)}</div>`).join('');
+        const forMeEl = document.getElementById('debt-for-me');
+        const onMeEl = document.getElementById('debt-on-me');
+        if (forMeEl) forMeEl.innerHTML = renderLines(forMe);
+        if (onMeEl) onMeEl.innerHTML = renderLines(onMe);
+
+        const body = document.getElementById('debts-body');
+        if (body) {
+          body.innerHTML = debts.map((d) => {
+            const isForMe = d.kind === 'for_me';
+            return `
+              <tr>
+                <td class="py-2.5 px-2 text-xs tabular-nums whitespace-nowrap">${escapeHtml(d.date)}</td>
+                <td class="py-2.5 px-2 text-xs font-bold ${isForMe ? 'text-emerald-700' : 'text-rose-700'}">${isForMe ? 'لك' : 'عليك'}</td>
+                <td class="py-2.5 px-2 text-xs font-bold text-slate-800">${escapeHtml(d.person)}</td>
+                <td class="py-2.5 px-2 text-xs text-slate-600">${escapeHtml(d.notes || '-')}</td>
+                <td class="py-2.5 px-2 text-xs font-extrabold tabular-nums whitespace-nowrap ${isForMe ? 'text-emerald-600' : 'text-rose-600'}">${formatMoney(d.amount, d.currency)}</td>
+                <td class="py-2.5 px-2 text-left whitespace-nowrap">
+                  <button type="button" onclick="deleteDebtEntry('${d.id}')" class="rounded-lg px-2 py-1 text-xs font-bold text-rose-600 hover:bg-rose-50">حذف</button>
+                </td>
+              </tr>
+            `;
+          }).join('') || '<tr><td colspan="6" class="py-6 text-center text-xs text-slate-400">لا توجد ديون مسجلة بعد.</td></tr>';
+        }
+      }
+
+      function renderAll() {
+        document.title = `${state.title} — المصروفات اليومية`;
+        document.getElementById('lock-title').textContent = state.title;
+        document.getElementById('platform-title').textContent = state.title;
+        document.getElementById('custom-title').value = state.title;
+        document.getElementById('custom-currency').value = state.baseCurrency || state.currency;
+        document.getElementById('roadmap-notes').value = state.roadmapNotes || '';
+        document.getElementById('setting-icon-style').value = state.iconStyle || 'default';
+        document.getElementById('setting-language').value = state.language || 'ar';
+        document.getElementById('setting-biometric').checked = Boolean(state.biometricEnabled);
+        document.getElementById('setting-hide-balance').checked = Boolean(state.hideBalanceOnOpen);
+        const showSummaryToggle = document.getElementById('setting-show-summary-cards');
+        if (showSummaryToggle) showSummaryToggle.checked = Boolean(state.showSummaryCards);
+        if (summaryCards) {
+          const dashboardVisible = !document.getElementById('tab-dashboard').classList.contains('hidden');
+          summaryCards.classList.toggle('hidden', !dashboardVisible || !state.showSummaryCards);
+        }
+
+        const allCurList = state.currencies && state.currencies.length ? state.currencies : CURRENCIES;
+        const enabledCurList = state.enabledCurrencies && state.enabledCurrencies.length ? state.enabledCurrencies : allCurList;
+        const methodList = state.methods && state.methods.length ? state.methods : METHODS;
+
+        document.getElementById('setting-currencies-list').innerHTML = allCurList.map((c) => {
+          const isOn = enabledCurList.includes(c);
+          return `<span class="rounded-lg px-2.5 py-1 text-xs font-bold ${isOn ? 'bg-slate-100 text-slate-700' : 'bg-slate-50 text-slate-400 line-through'}">${escapeHtml(c)}</span>`;
+        }).join('');
+        const txCur = document.getElementById('tx-currency');
+        const editCur = document.getElementById('edit-currency');
+        const filterCur = document.getElementById('filter-currency');
+        const debtCur = document.getElementById('debt-currency');
+        if (txCur) txCur.innerHTML = enabledCurList.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        if (editCur) editCur.innerHTML = allCurList.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        if (filterCur) filterCur.innerHTML = '<option value="all">كل العملات</option>' + allCurList.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        if (debtCur) debtCur.innerHTML = enabledCurList.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+        document.getElementById('setting-methods-list').innerHTML = methodList.map((m) => `<span class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">${escapeHtml(m)}</span>`).join('');
+        const txMethod = document.getElementById('tx-method');
+        const editMethod = document.getElementById('edit-method');
+        if (txMethod) txMethod.innerHTML = methodList.map((m) => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+        if (editMethod) editMethod.innerHTML = methodList.map((m) => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+
+        populateCategorySelect(txCategorySelect, txTypeInput.value || 'expense');
+        renderSummary();
+        renderBreakdown();
+        renderRecent();
+        renderStatement();
+        renderCategories();
+        renderDebts();
+        renderCurrenciesAndFx();
+        renderPeriods();
+        renderUsers();
+      }
+    })();
+  </script>
+</body>
+</html>
